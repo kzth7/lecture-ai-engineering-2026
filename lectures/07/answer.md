@@ -45,7 +45,7 @@
       + environment {
           + variables = {
               + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
-              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::801829805030:role/simplechat-shared-bedrock"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
             }
         }
 
@@ -76,8 +76,8 @@ w can I help you today? If you have any questions or need assistance with a topi
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎
-- やったこと： 演習時とは別のブラウザ（Firefox）で公開 URL に再アクセスしてログインし、質問して回答が返ることを確かめた。CLI で Lambda のログを表示して動作を確かめ、`terraform state list` の結果を「演習で作るアプリ」の表の役割に対応づけた。Bedrock の料金ページで Nova Lite の単価を確かめ、推論の月額を試算した。あわせて、Lambda・API Gateway・CloudFront・S3・CloudWatch Logs の料金ページで単価と無料利用枠を確かめ、推論以外の月額も試算した。
+- どこまで進んだか：基礎、実装
+- やったこと： 演習時とは別のブラウザ（Firefox）で公開 URL に再アクセスしてログインし、質問して回答が返ることを確かめた。CLI で Lambda のログを表示して動作を確かめ、`terraform state list` の結果を「演習で作るアプリ」の表の役割に対応づけた。Bedrock の料金ページで Nova Lite の単価を確かめ、推論の月額を試算した。あわせて、Lambda・API Gateway・CloudFront・S3・CloudWatch Logs の料金ページで単価と無料利用枠を確かめ、推論以外の月額も試算した。実装では、`simplechat/lambda/index.py` の `temperature` を 0.7 から 0.1 に変更し、plan で差分（`aws_lambda_function.chat` の `source_code_hash` の更新だけ）を読んでから apply した。同じ質問を変更の前後で 3 回ずつ画面から送って回答を比べ、その後、変更を元に戻して plan と apply をやり直した。
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：\
 基礎の宿題のために実施した結果を以下にまとめている。動作・公開範囲は演習時とは異なるブラウザFirefox（演習時はBrave）で確かめ、構成は `terraform state list` の結果から、月額試算は料金ページの単価から作成した。
   - 動作: Firefox で質問した 1 回分の Lambda のログ（STEP 5 の手順 7 のコマンドで表示した行。下に貼付）から、次のことを確かめた。
@@ -166,6 +166,7 @@ w can I help you today? If you have any questions or need assistance with a topi
     - 「基礎の記録 月額試算」の手順 4 の計算と記入
     - 「基礎の記録 月額試算」の 5・6（推論以外の料金と無料利用枠）の調査・計算・記入（Web 検索と、料金ページの Web 取得を使用）
     - answer.mdへの記入補助および記入結果の確認・修正
+    - 実装：変更箇所と質問の選び方の相談（`temperature` を変える案、0.1 にする案、質問の内容）、`topP` の働きの説明、画面の「会話をクリア」が履歴を消すことのソースでの確認、変更後の `index.py` の差分の確認、変更前後の結果の表と読み取れることの作成、「戻し方と、戻した結果」の記入
   - 自分で確かめた範囲:
     - CLIコマンドでの出力結果
     - AIツールで調査したAWSページのログや価格表等の確認
@@ -174,18 +175,124 @@ w can I help you today? If you have any questions or need assistance with a topi
     - AIツールで作成させた「基礎の記録 月額試算」4の検算
     - AIツールで作成させた「基礎の記録 月額試算」5・6 の単価・無料利用枠を、各料金ページの表で確認
     - terraformのsrcの気になった部分だけ一部確認
+    - 実装：`index.py` の変更、plan・apply・戻しの実行、plan の差分の確認、画面での質問（変更前後 3 回ずつ）、Lambda のログの取得、戻したあとのログで `"temperature": 0.7` と回答の中身の確認
 - 気づき・疑問：
   - AWSでの実装が初めてだったので、Claude Code に問い合わせながら作業しないと検索だけで多くの時間を費やし、まともに演習ができなかったと思う。
   - terraform は少し勉強していたことがあるため、srcの書式やコマンド実行の流れはわかっていたが、アプリ実装が初めてだったので、srcを見ながらこんなにたくさんのことを設定する必要があるのかと思った。書式自体はシンプルなので、アプリ作成に必要な設定項目の調査に時間コストがかかるのだろうと思った。（AIを使えば書いてくれるとしても確認が必要のため。）
+  - 実装：`temperature` を 0.7 から 0.1 にすると、書式・冒頭の言い回し・長さ（`outputTokens`）がそろい、指示（「1 つずつ」）からの逸脱も減った。ただし、相違点の見出しの文言や取り上げ方は毎回違い、0.1 でも決定的にはならなかった。3 回ずつなので、傾向までしか言えない。
+  - 実装：画面は `conversationHistory` を毎回送るので、質問ごとに「会話をクリア」が必要だった（ソースの `App.jsx` で確認）。`inputTokens` が変更前後の 6 回とも 25 で、履歴は混ざっていなかった。
+  - 実装：ログが取れなかったのは、`--since 10m` の範囲外だったため。`--since 1h` に広げて解決した。
+  - 実装：コード変更は `source_code_hash` の更新だけで plan に出る。元に戻すと、`source_code_hash` も元の値に戻るので、戻せたかどうかを plan で確かめられる。
+  - 疑問：`topP`、 `temperature` の両方を調整して変更したときに、ばらつきがどう変わるのだろうかと思った。
 
 ### 実装 の記録
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
+- 変更したところと理由：`simplechat/lambda/index.py` の `temperature` を 0.7 から 0.1 に変更した。理由は、回答のばらつきが抑えられるか確認したいため。
 - plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
+  - 最後の行：`Plan: 0 to add, 1 to change, 0 to destroy.`
+  - 変わるリソース：`aws_lambda_function.chat`\
+以下にログを記載しておく。
+``` text
+% terraform show -no-color day7.tfplan | sed -E 's/[0-9]{12}/<ACCOUNT_ID>/g; s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/<EMAIL>/g'
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # aws_lambda_function.chat will be updated in-place
+  ~ resource "aws_lambda_function" "chat" {
+        id                             = "simplechat-chat"
+      ~ last_modified                  = "2026-12-06T09:12:01.742+0000" -> (known after apply)
+      ~ source_code_hash               = "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0=" -> "5n1CwH3BicODp4E2SWxkkUlhJnroS1RaYwkXkGKF/PU="
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+```
+- 変更の前後の結果（同じ質問での違い）：\
+  ばらつきを見たいので、変更前後で同じ質問（「桃太郎と西遊記の類似点と相違点をそれぞれ1つずつあげてください。」）を3回ずつ実施。\
+  ＜変更前の結果＞
+  ``` text
+  2026-12-08T13:20:43.878000+00:00 2026/12/08/[$LATEST]7c7797de591f4a0a903eb61ff28a392f Using model: us.amazon.nova-lite-v1:0
+  2026-12-08T13:20:48.888000+00:00 2026/12/08/[$LATEST]7c7797de591f4a0a903eb61ff28a392f Bedrock response: {"output": {"message": {"content": [{"text": "桃太郎と西遊記は、ともに民話・神話に登場する物語ですが、それぞれ日本と中国の文化から生まれたものです。以下に、それぞれの類似点と相違点を1つずつ挙げます。\n\n### 類似 点\n\n**冒険と戦い:**  \n桃太郎と西遊記の両作品には、主人公が冒険し、悪と戦うという共通点があります。桃太郎は鬼退治に出かけ、西遊記の孫悟空は西天取経の旅で妖 怪や悪鬼と戦います。\n\n### 相違点\n\n**背景と起源:**  \n**桃太郎:**  \n- 桃太郎の物語は日本の民話で、平安時代から鎌倉時代にかけての日本に根ざしています。桃太郎は神話的要素を含む伝説的な英雄として描かれています。\n\n**西遊記:**  \n- 西遊記は中国の古典文学で、明代の小説家呉承恩によって著された「 Journey to the West 」に基づいています。西遊記は仏教の教義に基づいた物語であり、唐代の僧侶玄奘の西域への旅をモデルとしています。\n\nこれらの違いは、それぞれの文化や歴史的背景を反映しています。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 25, "outputTokens": 287, "totalTokens": 312, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+  2026-12-08T13:20:48.891000+00:00 2026/12/08/[$LATEST]7c7797de591f4a0a903eb61ff28a392f REPORT RequestId: faa6e056-f303-4c40-b71f-247035778152	Duration: 6735.59 ms	Billed Duration: 7076 ms	Memory Size: 128 MB	Max Memory Used: 92 MB	Init Duration: 340.20 ms
+  2026-12-08T13:22:04.667000+00:00 2026/12/08/[$LATEST]7c7797de591f4a0a903eb61ff28a392f Using model: us.amazon.nova-lite-v1:0
+  2026-12-08T13:22:06.937000+00:00 2026/12/08/[$LATEST]7c7797de591f4a0a903eb61ff28a392f Bedrock response: {"output": {"message": {"content": [{"text": "桃太郎と西遊記は、日本と中国の民話であり、それぞれに独特の特徴がありますが、いくつかの類似点と相違点があります。\n\n**類似点：**\n\n1. **英雄の冒険**：\n   - **桃太郎**：桃太郎は、鬼退治のために成長し、鬼ヶ島へと向かいます。\n   - **西遊記**：孫悟空たちは、仏法を広めるために西天を取経の旅に出ます。\n\n**相違点：**\n\n1. **目的**：\n   - **桃太郎**：主要な目的は鬼退治であり、自身の村や家族を守るための冒険です。\n   - **西遊記**：主な目的は仏教の経典を取り戻すことであり、これは宗教的な使命に基づいています。\n\n2. **仲間**：\n   - **桃太郎**：仲間は犬、猿、雉で構成されており、それぞれが特定の能力（忠誠、知恵、速さ）を持っています。\n   - **西遊記**：仲間は孫悟空、猪八戒、沙悟浄、そして唐僧で構成され、それぞれが独特の背景と特技を持っています。\n\nこのように、両作品は英雄の冒険という点で類似 していますが、目的や仲間の構成に違いがあります。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 25, "outputTokens": 304, "totalTokens": 329, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+  2026-12-08T13:22:06.939000+00:00 2026/12/08/[$LATEST]7c7797de591f4a0a903eb61ff28a392f REPORT RequestId: 34e24a75-4542-4479-86df-6ae1020dd500	Duration: 2272.80 ms	Billed Duration: 2273 ms	Memory Size: 128 MB	Max Memory Used: 92 MB
+  2026-12-08T13:22:59.419000+00:00 2026/12/08/[$LATEST]7c7797de591f4a0a903eb61ff28a392f Using model: us.amazon.nova-lite-v1:0
+  2026-12-08T13:23:00.872000+00:00 2026/12/08/[$LATEST]7c7797de591f4a0a903eb61ff28a392f Bedrock response: {"output": {"message": {"content": [{"text": "桃太郎と西遊記には、いくつかの類似点と相違点があります。\n\n### 類似点\n1. **冒険の旅**: 両作品とも主人公が旅をし、さまざまな困難や敵に立ち向かいます。桃太郎は鬼退治 の旅に出かけ、西遊記では孫悟空たちは西天取経の旅に出ます。\n\n### 相違点\n1. **背景と目的**:\n    - **桃太郎**: 鬼退治が主な目的で、日本の民話の要素が強いです。日本の伝統的な価値観や神話的要素が組み込まれています。\n    - **西遊記**: 仏教の経典（経）を取得するという宗教的な目的が中心です。中国の仏教思想や哲学が背景にあります。\n\nこのように、両作品は主人公の冒険という点では類似していますが、背景や目的は大きく異なります。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 25, "outputTokens": 212, "totalTokens": 237, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+  2026-12-08T13:23:00.875000+00:00 2026/12/08/[$LATEST]7c7797de591f4a0a903eb61ff28a392f REPORT RequestId: 7c284fc5-e72d-4f57-9b2e-c8f1a520f85d	Duration: 1457.01 ms	Billed Duration: 1458 ms	Memory Size: 128 MB	Max Memory Used: 92 MB
+  ```
+  ＜変更後の結果＞
+  ``` text
+  2026-12-08T14:03:53.213000+00:00 2026/12/08/[$LATEST]845337d586f74702977cc79614d3253c Using model: us.amazon.nova-lite-v1:0
+  2026-12-08T14:03:58.392000+00:00 2026/12/08/[$LATEST]845337d586f74702977cc79614d3253c Bedrock response: {"output": {"message": {"content": [{"text": "もちろんです。桃太郎と西遊記には、いくつかの類似点と相違点があります。\n\n### 類似点\n1. **英雄の冒険**: 両作品とも、主人公が冒険をし、悪と戦うという点で共通していま す。桃太郎は鬼退治に向かい、孫悟空（西遊記の主人公）は西天取経の旅に出ます。\n\n### 相違点\n1. **背景と設定**:\n   - **桃太郎**: 舞台は日本で、桃太郎は神から 生み出された英雄として登場することが多いです。\n   - **西遊記**: 舞台は中国で、仏教の教義に基づいた物語であり、仏教の経典を求める旅が中心です。\n\nこのように 、両作品は共通のテーマを持ちつつも、文化的背景や具体的な設定に違いがあります。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 25, "outputTokens": 197, "totalTokens": 222, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+  2026-12-08T14:03:58.414000+00:00 2026/12/08/[$LATEST]845337d586f74702977cc79614d3253c REPORT RequestId: e7da8840-5369-4275-9dc1-9e3d07fc9a16	Duration: 7044.41 ms	Billed Duration: 7419 ms	Memory Size: 128 MB	Max Memory Used: 92 MB	Init Duration: 374.39 ms
+  2026-12-08T14:04:48.072000+00:00 2026/12/08/[$LATEST]845337d586f74702977cc79614d3253c Using model: us.amazon.nova-lite-v1:0
+  2026-12-08T14:04:49.661000+00:00 2026/12/08/[$LATEST]845337d586f74702977cc79614d3253c Bedrock response: {"output": {"message": {"content": [{"text": "もちろんです。以下に、日本の民話である「桃太郎」と中国の古典文学である「西遊記」の類似点と相違点をそれぞれ1つずつ挙げます。\n\n### 類似点\n**英雄の冒険物語**\n- **桃 太郎**：桃太郎は悪鬼を退治し、様々な困難を乗り越えて成長する物語です。\n- **西遊記**：孫悟空たちは悪鬼や妖怪を退治し、長い旅を通じて成長する物語です。\n\n### 相違点\n**物語の背景と目的**\n- **桃太郎**：桃太郎の目的は主に悪鬼を退治し、故郷を守ることです。物語は日本の田舎を舞台としています。\n- **西遊記**：西遊記の目的は仏教の経典を中国に持ち帰ることであり、物語は中国からインドまでの長い旅を描いています。\n\nこのように、両作品は英雄の冒険物語という点で類似していますが、背景や目的は大きく異なります。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 25, "outputTokens": 243, "totalTokens": 268, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+  2026-12-08T14:04:49.663000+00:00 2026/12/08/[$LATEST]845337d586f74702977cc79614d3253c REPORT RequestId: a5eff398-05ec-4701-aa30-e191bf8a3caa	Duration: 1591.08 ms	Billed Duration: 1592 ms	Memory Size: 128 MB	Max Memory Used: 92 MB
+  2026-12-08T14:05:54.452000+00:00 2026/12/08/[$LATEST]845337d586f74702977cc79614d3253c Using model: us.amazon.nova-lite-v1:0
+  2026-12-08T14:05:56.049000+00:00 2026/12/08/[$LATEST]845337d586f74702977cc79614d3253c Bedrock response: {"output": {"message": {"content": [{"text": "もちろんです。以下に、桃太郎と西遊記の類似点と相違点をそれぞれ1つずつ挙げます。\n\n### 類似点\n1. **英雄の冒険物語**:\n   - **桃太郎**: 桃太郎は悪鬼退治のために旅に出ます。\n   - **西遊記**: 唐僧（玄奘）は仏典を求めるために西天（インド）に旅します。\n\n### 相違点\n1. **目的の違い**:\n   - **桃太郎**: 主な目的は悪鬼退治であり、日本の平和を取り戻すことです。\n   - **西遊記**: 主な目的は仏教の経典を求めることであり、仏教の普及が目的です。\n\nこのように、両者は英雄の冒険物語という 点で類似していますが、それぞれの物語が持つ文化的・宗教的背景が大きく異なります。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 25, "outputTokens": 206, "totalTokens": 231, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+  2026-12-08T14:05:56.053000+00:00 2026/12/08/[$LATEST]845337d586f74702977cc79614d3253c REPORT RequestId: 018ce4a6-846c-423a-9201-d39ce99cd018	Duration: 1603.44 ms	Billed Duration: 1604 ms	Memory Size: 128 MB	Max Memory Used: 92 MB
+  ```
+
+  - 変更前後の結果のまとめ：
+
+    | | 回 | 類似点 | 相違点（見出し数） | `outputTokens` | 冒頭 |
+    |---|---|---|---|---|---|
+    | 変更前（0.7） | 1 | 冒険と戦い | 背景と起源（1） | 287 | 説明文から開始 |
+    | | 2 | 英雄の冒険 | 目的、仲間（**2**） | 304 | 説明文から開始 |
+    | | 3 | 冒険の旅 | 背景と目的（1） | 212 | 説明文から開始 |
+    | 変更後（0.1） | 1 | 英雄の冒険 | 背景と設定（1） | 197 | 「もちろんです。」 |
+    | | 2 | 英雄の冒険物語 | 物語の背景と目的（1） | 243 | 「もちろんです。以下に〜」 |
+    | | 3 | 英雄の冒険物語 | 目的の違い（1） | 206 | 「もちろんです。以下に〜」 |
+
+    - 変更前後の 6 回とも `inputTokens` は 25 で、会話の履歴は混ざっていない。
+    - 「1 つずつ」の指示は、相違点の見出し数で数えると、変更前は 3 回中 1 回で外れ（2 点）、変更後は 0 回だった。
+    - 書式は、変更後のほうがそろった（類似点は「英雄の冒険（物語）」、相違点は 1 見出し）。冒頭も、変更後は 3 回とも「もちろんです。」で始まった（変更前は 3 回とも違う始まり）。
+    - `outputTokens` は、変更前が 212〜304（幅 92、平均 約 268）、変更後が 197〜243（幅 46、平均 約 215）で、幅も平均も小さくなった。
+    - 変更後も、相違点の見出しの文言や取り上げ方は毎回違い（背景と設定／物語の背景と目的／目的の違い）、文面も同一ではなかった。ただし 2 回目と 3 回目は、どちらも目的の対比で中身はほぼ同じだった。0.1 でも、決定的にはならない。
+    - 3 回ずつの結果なので、「ばらつきが減る傾向がある」までしか言えない。
+    - `Duration` は、各回の最初がコールドスタート（`Init Duration` あり）で遅いため、比較から除いた。コールドスタートでない回は、変更前後とも約 1.5〜2.3 秒で、大きな差はなかった。
+
 - 戻し方と、戻した結果：
+  - 戻し方：`git restore simplechat/lambda/index.py` で `temperature` を 0.7 に戻し、`terraform plan -out=day7.tfplan`、`terraform apply day7.tfplan` を実行した。
+  - plan：`Plan: 0 to add, 1 to change, 0 to destroy.`。変わるのは `aws_lambda_function.chat` の `source_code_hash`（`5n1CwH...` → `brxEaw...`）と `last_modified` だけ。`brxEaw...` は演習 STEP 3 の plan と同じ値で、コードが元に戻ったことが分かる。\
+  以下にログを記載しておく。
+
+``` text
+% terraform show -no-color day7.tfplan | sed -E 's/[0-9]{12}/<ACCOUNT_ID>/g; s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/<EMAIL>/g'
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # aws_lambda_function.chat will be updated in-place
+  ~ resource "aws_lambda_function" "chat" {
+        id                             = "simplechat-chat"
+      ~ last_modified                  = "2026-12-08T13:37:45.000+0000" -> (known after apply)
+      ~ source_code_hash               = "5n1CwH3BicODp4E2SWxkkUlhJnroS1RaYwkXkGKF/PU=" -> "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0="
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+```
+
+  - apply：`Apply complete! Resources: 0 added, 1 changed, 0 destroyed.`
+  - 確認：戻したあとに質問し、回答が返ること（回答の中身も確認）と、Lambda のログに `"temperature": 0.7` が出ることを確かめた。
 
 ### 発展1 の記録
 
