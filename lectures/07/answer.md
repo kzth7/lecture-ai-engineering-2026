@@ -76,8 +76,8 @@ w can I help you today? If you have any questions or need assistance with a topi
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎、実装
-- やったこと： 演習時とは別のブラウザ（Firefox）で公開 URL に再アクセスしてログインし、質問して回答が返ることを確かめた。CLI で Lambda のログを表示して動作を確かめ、`terraform state list` の結果を「演習で作るアプリ」の表の役割に対応づけた。Bedrock の料金ページで Nova Lite の単価を確かめ、推論の月額を試算した。あわせて、Lambda・API Gateway・CloudFront・S3・CloudWatch Logs の料金ページで単価と無料利用枠を確かめ、推論以外の月額も試算した。実装では、`simplechat/lambda/index.py` の `temperature` を 0.7 から 0.1 に変更し、plan で差分（`aws_lambda_function.chat` の `source_code_hash` の更新だけ）を読んでから apply した。同じ質問を変更の前後で 3 回ずつ画面から送って回答を比べ、その後、変更を元に戻して plan と apply をやり直した。
+- どこまで進んだか：基礎、実装、発展1
+- やったこと： 演習時とは別のブラウザ（Firefox）で公開 URL に再アクセスしてログインし、質問して回答が返ることを確かめた。CLI で Lambda のログを表示して動作を確かめ、`terraform state list` の結果を「演習で作るアプリ」の表の役割に対応づけた。Bedrock の料金ページで Nova Lite の単価を確かめ、推論の月額を試算した。あわせて、Lambda・API Gateway・CloudFront・S3・CloudWatch Logs の料金ページで単価と無料利用枠を確かめ、推論以外の月額も試算した。実装では、`simplechat/lambda/index.py` の `temperature` を 0.7 から 0.1 に変更し、plan で差分（`aws_lambda_function.chat` の `source_code_hash` の更新だけ）を読んでから apply した。同じ質問を変更の前後で 3 回ずつ画面から送って回答を比べ、その後、変更を元に戻して plan と apply をやり直した。発展1 では、LLM の接続先を Bedrock から Gemini API（`gemini-3.5-flash-lite`）に変えた。先に `curl` で最小の 1 リクエストを通し、API キーを Secrets Manager（Terraform の管理外）に保存して、Lambda に最小権限の読み取りを付け、`index.py` を書き換えて plan で差分を読んでから apply した。画面から会話（履歴付き）で質問して回答が返ることをログで確かめ、存在しないモデル名で 404 を起こして原因を確かめてから、元のモデル名に戻した。発展2 に進む前に、`index.py`・`lambda.tf`・`model_id` を元に戻す。
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：\
 基礎の宿題のために実施した結果を以下にまとめている。動作・公開範囲は演習時とは異なるブラウザFirefox（演習時はBrave）で確かめ、構成は `terraform state list` の結果から、月額試算は料金ページの単価から作成した。
   - 動作: Firefox で質問した 1 回分の Lambda のログ（STEP 5 の手順 7 のコマンドで表示した行。下に貼付）から、次のことを確かめた。
@@ -167,6 +167,7 @@ w can I help you today? If you have any questions or need assistance with a topi
     - 「基礎の記録 月額試算」の 5・6（推論以外の料金と無料利用枠）の調査・計算・記入（Web 検索と、料金ページの Web 取得を使用）
     - answer.mdへの記入補助および記入結果の確認・修正
     - 実装：変更箇所と質問の選び方の相談（`temperature` を変える案、0.1 にする案、質問の内容）、`topP` の働きの説明、画面の「会話をクリア」が履歴を消すことのソースでの確認、変更後の `index.py` の差分の確認、変更前後の結果の表と読み取れることの作成、「戻し方と、戻した結果」の記入
+    - 発展1：Bedrock と Gemini API の違いの対応表の作成、`index.py`・`lambda.tf` の変更案の作成と適用（差分を先に見て承認）、`lambda.tf` の `data` と `resource` の違い・Terraform と AWS の役割の説明、plan の差分の読み取り、404 を起こす実験の提案、ログの読み取り、「発展1 の記録」の記入
   - 自分で確かめた範囲:
     - CLIコマンドでの出力結果
     - AIツールで調査したAWSページのログや価格表等の確認
@@ -176,6 +177,7 @@ w can I help you today? If you have any questions or need assistance with a topi
     - AIツールで作成させた「基礎の記録 月額試算」5・6 の単価・無料利用枠を、各料金ページの表で確認
     - terraformのsrcの気になった部分だけ一部確認
     - 実装：`index.py` の変更、plan・apply・戻しの実行、plan の差分の確認、画面での質問（変更前後 3 回ずつ）、Lambda のログの取得、戻したあとのログで `"temperature": 0.7` と回答の中身の確認
+    - 発展1：`curl` での API の疎通確認、Secrets Manager へのシークレットの作成、`python3 -m py_compile` での `index.py` の構文確認、plan の確認（`1 to add, 1 to change, 0 to destroy`、destroy・replace なし）と apply、画面での質問（同じ会話で 2 回）とログの確認（`Using model`、`usageMetadata`、`finishReason`）、存在しないモデル名での 404 の実験と、元のモデル名での復旧の確認
 - 気づき・疑問：
   - AWSでの実装が初めてだったので、Claude Code に問い合わせながら作業しないと検索だけで多くの時間を費やし、まともに演習ができなかったと思う。
   - terraform は少し勉強していたことがあるため、srcの書式やコマンド実行の流れはわかっていたが、アプリ実装が初めてだったので、srcを見ながらこんなにたくさんのことを設定する必要があるのかと思った。書式自体はシンプルなので、アプリ作成に必要な設定項目の調査に時間コストがかかるのだろうと思った。（AIを使えば書いてくれるとしても確認が必要のため。）
@@ -184,6 +186,10 @@ w can I help you today? If you have any questions or need assistance with a topi
   - 実装：ログが取れなかったのは、`--since 10m` の範囲外だったため。`--since 1h` に広げて解決した。
   - 実装：コード変更は `source_code_hash` の更新だけで plan に出る。元に戻すと、`source_code_hash` も元の値に戻るので、戻せたかどうかを plan で確かめられる。
   - 疑問：`topP`、 `temperature` の両方を調整して変更したときに、ばらつきがどう変わるのだろうかと思った。
+  - 発展1：画面の `500` だけでは原因が分からず、ログの `HTTP 404` と、エラー文がモデル名を指していることで、原因が分かった。ログに詳細を残し、画面には返さない作りが、切り分けに役立った。
+  - 発展1：キーは、Terraform を通すと state に平文で残るので、AWS CLI で Secrets Manager に入れ、Terraform は `data` で場所（ARN）だけを探す形にした。`data` は読み取り専用で、権限を実際に付けるのは `resource`（`aws_iam_role_policy`）だと整理できた。Terraform の外で作ったシークレットは、`terraform destroy` で消えないので、片付けで手動の削除が必要になる。
+  - 発展1：Gemini の役割名が `model` なので、画面の履歴の `assistant` との変換が必要だった。2 回目の質問の入力トークンが 21 から 323 に増えたことで、履歴が渡ったことを確かめられた。
+  - 発展1：403（キーの誤り）と 429（無料枠の上限）は試していない。
 
 ### 実装 の記録
 
@@ -299,10 +305,128 @@ Plan: 0 to add, 1 to change, 0 to destroy.
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
 - 接続先と、使ったモデル：
+  - 接続先：Gemini API（Google）。Lambda（`index.py`）から HTTPS で呼ぶ。HTTP の呼び出しは標準ライブラリの `urllib.request` で書き、追加パッケージはない。Bedrock は呼ばなくなる（Bedrock の権限と共有ロールの設定は、戻しやすいように残した）。
+  - モデル：`gemini-3.5-flash-lite`（`terraform.tfvars` の `model_id` → Lambda の環境変数 `MODEL_ID`）。
+  - 変更したファイル：`simplechat/lambda/index.py`（Gemini を呼ぶ関数の追加と、`lambda_handler` の呼び出し部分の差し替え）、`simplechat/terraform/lambda.tf`（Secrets Manager の読み取り権限と環境変数の追加）、`terraform.tfvars`（`model_id`。Git に入っていない）。
+  - 先に `curl` で最小の 1 リクエスト（「桃太郎の話を3行で教えて」）を送り、200 で回答が返ること、`finishReason` が `STOP` であること、トークン数（入力 9、出力 77、合計 86）を確かめてから、`index.py` を書き換えた。
+  - 外部の API に送った質問は Google に送られる（無料枠では、サービスの改善に使われることがある）。質問に個人情報や秘密の情報は入れていない。なお、質問と回答は Lambda のログにも残る。
 - API の仕様（認証・リクエストとレスポンスの形）：
+  - エンドポイント：`v1beta` の `models/<モデル>:generateContent` に POST（`<モデル>` は `MODEL_ID`）。URL にモデル名が入るので、モデル名の誤りは 404 になる。
+  - 認証：ヘッダー `x-goog-api-key`（Bedrock は Lambda の実行ロール）。
+
+    | 項目 | Bedrock（Nova、元のコード） | Gemini API（今回） |
+    |---|---|---|
+    | 役割 | `user` / `assistant` | `user` / `model` |
+    | 本文 | `content: [{"text": ...}]` | `parts: [{"text": ...}]` |
+    | 会話の履歴 | `messages` | `contents` |
+    | 生成の設定 | `inferenceConfig`（`maxTokens`） | `generationConfig`（`maxOutputTokens`） |
+    | 回答 | `output.message.content[0].text` | `candidates[0].content.parts[0].text` |
+    | トークン数 | `usage` | `usageMetadata` |
+
+  - 画面とやりとりする `conversationHistory` の役割は `assistant` のままにし、Gemini に送るときだけ `model` に変えた（画面と `parse_request` は変えていない）。
+  - `maxOutputTokens` は 512、`temperature` は 0.7、`topP` は 0.9（元の設定と同じ値）。
+  - 回答の取り出し：`candidates` が空、`parts` が空、本文が空のいずれかのときは、`finishReason` などを付けたエラーにする。思考の部分（`thought: true`）は本文から除く。今回のログでは `parts` に `thought: true` は付いておらず、`thoughtSignature` だけが付いていた。
+  - タイムアウト：Gemini への要求は 25 秒で打ち切る（API Gateway の上限 29 秒、Lambda の 30 秒より短い）。
+  - エラー：HTTP のエラーは `Gemini API returned HTTP <コード>: <本文の先頭 500 文字>` にして、ログにだけ出す。画面には詳細を返さない（元のコードと同じ）。
 - API キーの渡し方：
+  - キーは、Terraform を通さずに AWS CLI で Secrets Manager に保存した（`aws secretsmanager create-secret --name simplechat/gemini-api-key ...`。値は `.env` から読み、画面・ログ・Git には出していない）。Terraform の変数や `aws_secretsmanager_secret_version` で渡すと、キーが state（S3）に平文で残るため。
+  - Terraform（`lambda.tf`）：`data "aws_secretsmanager_secret"` でシークレットを名前から探す（ARN などだけを読み、値は state に入らない）／このシークレットだけを対象にした `secretsmanager:GetSecretValue` の権限を Lambda の実行ロールに付ける（`aws_iam_role_policy.chat_lambda_gemini_secret`）／Lambda の環境変数 `GEMINI_SECRET_ARN` にシークレットの ARN だけを渡す。
+  - `index.py`：`boto3.client("secretsmanager").get_secret_value(...)["SecretString"]` で読み出し、グローバル変数に入れて、2 回目以降は読み直さない。
+  - シークレットは Terraform の管理外なので、`terraform destroy` では消えない。片付けのときに CLI で削除する（保存している間、1 件あたり月 $0.40）。
+  - plan（`terraform show` の結果。適用前に、追加が権限のポリシー 1 件、更新が `aws_lambda_function.chat` だけで、destroy・replace がないことを確かめてから apply した）：
+
+    ``` text
+    % terraform show -no-color day7.tfplan | sed -E 's/[0-9]{12}/<ACCOUNT_ID>/g; s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/<EMAIL>/g'
+
+    Terraform used the selected providers to generate the following execution
+    plan. Resource actions are indicated with the following symbols:
+      + create
+      ~ update in-place
+
+    Terraform will perform the following actions:
+
+      # aws_iam_role_policy.chat_lambda_gemini_secret will be created
+      + resource "aws_iam_role_policy" "chat_lambda_gemini_secret" {
+          + id          = (known after apply)
+          + name        = "gemini-secret-read"
+          + name_prefix = (known after apply)
+          + policy      = jsonencode(
+                {
+                  + Statement = [
+                      + {
+                          + Action   = "secretsmanager:GetSecretValue"
+                          + Effect   = "Allow"
+                          + Resource = "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:simplechat/gemini-api-key-3OPy2G"
+                        },
+                    ]
+                  + Version   = "2012-10-17"
+                }
+            )
+          + role        = "simplechat-chat-lambda-role"
+        }
+
+      # aws_lambda_function.chat will be updated in-place
+      ~ resource "aws_lambda_function" "chat" {
+            id                             = "simplechat-chat"
+          ~ last_modified                  = "2026-12-08T14:22:00.000+0000" -> (known after apply)
+          ~ source_code_hash               = "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0=" -> "7CCeBiyHY8FCCTNuds086yOG3Um8md4VeF95qoQEoX8="
+            tags                           = {}
+            # (30 unchanged attributes hidden)
+
+          ~ environment {
+              ~ variables = {
+                  + "GEMINI_SECRET_ARN"       = "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:simplechat/gemini-api-key-3OPy2G"
+                  ~ "MODEL_ID"                = "us.amazon.nova-lite-v1:0" -> "gemini-3.5-flash-lite"
+                    # (1 unchanged element hidden)
+                }
+            }
+
+            # (3 unchanged blocks hidden)
+        }
+
+    Plan: 1 to add, 1 to change, 0 to destroy.
+
+    Changes to Outputs:
+      ~ model_id                   = "us.amazon.nova-lite-v1:0" -> "gemini-3.5-flash-lite"
+    ```
+
+  - apply：`Apply complete! Resources: 1 added, 1 changed, 0 destroyed.`
 - 観測した失敗と、その原因・修正の根拠：
+  - 起こした失敗：`terraform.tfvars` の `model_id` を、存在しないモデル名 `gemini-3.5-flash-lite-xx` に変えて、plan（`Plan: 0 to add, 1 to change, 0 to destroy.`）と apply をし、画面から質問した。
+  - 画面の表示：`Request failed with status code 500`。画面の表示だけでは、原因が分からない。
+  - ログ（`--filter-pattern` なしで取得。`INIT_START`・`START`・`END` の行は省略）：
+
+    ``` text
+    2026-12-12T08:45:15.274000+00:00 2026/12/12/[$LATEST]3f171c85a5d34205810a78144d5fdfa9 Using model: gemini-3.5-flash-lite-xx
+    2026-12-12T08:45:16.103000+00:00 2026/12/12/[$LATEST]3f171c85a5d34205810a78144d5fdfa9 Error: Gemini API returned HTTP 404: {
+    2026-12-12T08:45:16.103000+00:00 2026/12/12/[$LATEST]3f171c85a5d34205810a78144d5fdfa9 "error": {
+    2026-12-12T08:45:16.103000+00:00 2026/12/12/[$LATEST]3f171c85a5d34205810a78144d5fdfa9 "code": 404,
+    2026-12-12T08:45:16.103000+00:00 2026/12/12/[$LATEST]3f171c85a5d34205810a78144d5fdfa9 "message": "models/gemini-3.5-flash-lite-xx is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.",
+    2026-12-12T08:45:16.103000+00:00 2026/12/12/[$LATEST]3f171c85a5d34205810a78144d5fdfa9 "status": "NOT_FOUND"
+    2026-12-12T08:45:16.103000+00:00 2026/12/12/[$LATEST]3f171c85a5d34205810a78144d5fdfa9 }
+    2026-12-12T08:45:16.103000+00:00 2026/12/12/[$LATEST]3f171c85a5d34205810a78144d5fdfa9 }
+    2026-12-12T08:45:16.106000+00:00 2026/12/12/[$LATEST]3f171c85a5d34205810a78144d5fdfa9 REPORT RequestId: f1703de7-8d21-47b8-9485-d878f17f8e34    Duration: 2560.92 ms    Billed Duration: 2902 ms    Memory Size: 128 MB    Max Memory Used: 92 MB    Init Duration: 340.15 ms
+    ```
+
+  - 「合わせること」の表のどの行か：**接続（URL・パス）**。手がかりは 404。モデル名が URL の一部（`models/<モデル>:generateContent`）になっているため、モデル名が違うと 404 になる。
+  - 原因と修正の根拠：エラー文が `models/gemini-3.5-flash-lite-xx is not found ...`（`NOT_FOUND`）と、モデル名を指している。`curl` の最小のリクエストは、同じ `v1beta`・`generateContent` で成功していて、違いはモデル名だけだった。そのため、直すのはモデル名（`model_id`）と判断した。Lambda は 25 秒のタイムアウトを待たずに約 0.8 秒で 404 を受け取り、ログに残している。
+  - 修正：`model_id` を `gemini-3.5-flash-lite` に戻して plan（`Plan: 0 to add, 1 to change, 0 to destroy.`）と apply をした。画面から質問して回答が返ること、ログに `Using model: gemini-3.5-flash-lite` が出て、`Gemini response`（`finishReason` は `STOP`、入力 21、出力 138 トークン）が出ることを確かめた。
+  - 試さなかったもの：キーの誤り（401・403）と、無料枠の上限（429）。どちらも観測していない（起きなかったのではなく、試していない）。
 - 動作の結果（Lambda のログなど）：
+  - 画面から同じ会話の中で 2 回質問し、どちらも回答が画面に表示された（`--filter-pattern '?"Using model" ?"Gemini response" ?REPORT ?Error'` で取得）。`Error` の行は出ていない。回答の本文と `thoughtSignature`・`responseId` は、`…` に省略した。
+  - 1 回目（「桃太郎と西遊記の類似点と相違点をそれぞれ1つずつあげてください。」）：`Using model: gemini-3.5-flash-lite`、`finishReason` は `STOP`、トークン数は入力 21、出力 286、合計 307（`maxOutputTokens` の 512 に収まった）。コールドスタートで、`Init Duration` は 339.99 ms、`Duration` は 3935.05 ms。
+  - 2 回目（続けて「その 2 つの物語の共通点を、1 行で」）：入力が 323 トークンになった。1 回目の質問と回答が入力に含まれたため（`assistant` → `model` の変換を通って、履歴が Gemini に渡った）。回答は 1 回目の内容を踏まえていた。ウォームスタートで、`Init Duration` はなく、`Duration` は 648.23 ms。
+
+    ``` text
+    2026-12-12T08:32:18.008000+00:00 2026/12/12/[$LATEST]46ae0a84cf4e4df0afe8a5f7b2723870 Using model: gemini-3.5-flash-lite
+    2026-12-12T08:32:20.168000+00:00 2026/12/12/[$LATEST]46ae0a84cf4e4df0afe8a5f7b2723870 Gemini response: {"candidates": [{"content": {"parts": [{"text": "…", "thoughtSignature": "…"}], "role": "model"}, "finishReason": "STOP", "index": 0}], "usageMetadata": {"promptTokenCount": 21, "candidatesTokenCount": 286, "totalTokenCount": 307, "promptTokensDetails": [{"modality": "TEXT", "tokenCount": 21}], "serviceTier": "standard"}, "modelVersion": "gemini-3.5-flash-lite", "responseId": "…"}
+    2026-12-12T08:32:20.189000+00:00 2026/12/12/[$LATEST]46ae0a84cf4e4df0afe8a5f7b2723870 REPORT RequestId: a2c57144-bb5b-4d8b-80e5-3df1ee95a134    Duration: 3935.05 ms    Billed Duration: 4276 ms    Memory Size: 128 MB    Max Memory Used: 92 MB    Init Duration: 339.99 ms
+    2026-12-12T08:35:39.208000+00:00 2026/12/12/[$LATEST]46ae0a84cf4e4df0afe8a5f7b2723870 Using model: gemini-3.5-flash-lite
+    2026-12-12T08:35:39.819000+00:00 2026/12/12/[$LATEST]46ae0a84cf4e4df0afe8a5f7b2723870 Gemini response: {"candidates": [{"content": {"parts": [{"text": "…", "thoughtSignature": "…"}], "role": "model"}, "finishReason": "STOP", "index": 0}], "usageMetadata": {"promptTokenCount": 323, "candidatesTokenCount": 24, "totalTokenCount": 347, "promptTokensDetails": [{"modality": "TEXT", "tokenCount": 323}], "serviceTier": "standard"}, "modelVersion": "gemini-3.5-flash-lite", "responseId": "…"}
+    2026-12-12T08:35:39.821000+00:00 2026/12/12/[$LATEST]46ae0a84cf4e4df0afe8a5f7b2723870 REPORT RequestId: 8c8fa42a-ebe0-4480-88cf-8bca6ad67bcf    Duration: 648.23 ms    Billed Duration: 649 ms    Memory Size: 128 MB    Max Memory Used: 92 MB
+    ```
+
+  - 元のコード（Bedrock、基礎の記録）との違い：回答の取り出し先と、トークン数の名前（`usage` → `usageMetadata`）が変わった。Gemini のログには、`stopReason` の代わりに `finishReason` が出る。
 - 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
 
 ### 発展2 の記録
