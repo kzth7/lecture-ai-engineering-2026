@@ -77,7 +77,7 @@ w can I help you today? If you have any questions or need assistance with a topi
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
 - どこまで進んだか：基礎、実装、発展1
-- やったこと： 演習時とは別のブラウザ（Firefox）で公開 URL に再アクセスしてログインし、質問して回答が返ることを確かめた。CLI で Lambda のログを表示して動作を確かめ、`terraform state list` の結果を「演習で作るアプリ」の表の役割に対応づけた。Bedrock の料金ページで Nova Lite の単価を確かめ、推論の月額を試算した。あわせて、Lambda・API Gateway・CloudFront・S3・CloudWatch Logs の料金ページで単価と無料利用枠を確かめ、推論以外の月額も試算した。実装では、`simplechat/lambda/index.py` の `temperature` を 0.7 から 0.1 に変更し、plan で差分（`aws_lambda_function.chat` の `source_code_hash` の更新だけ）を読んでから apply した。同じ質問を変更の前後で 3 回ずつ画面から送って回答を比べ、その後、変更を元に戻して plan と apply をやり直した。発展1 では、LLM の接続先を Bedrock から Gemini API（`gemini-3.5-flash-lite`）に変えた。先に `curl` で最小の 1 リクエストを通し、API キーを Secrets Manager（Terraform の管理外）に保存して、Lambda に最小権限の読み取りを付け、`index.py` を書き換えて plan で差分を読んでから apply した。画面から会話（履歴付き）で質問して回答が返ることをログで確かめ、存在しないモデル名で 404 を起こして原因を確かめてから、元のモデル名に戻した。発展2 に進む前に、`index.py`・`lambda.tf`・`model_id` を元に戻す。
+- やったこと： 演習時とは別のブラウザ（Firefox）で公開 URL に再アクセスしてログインし、質問して回答が返ることを確かめた。CLI で Lambda のログを表示して動作を確かめ、`terraform state list` の結果を「演習で作るアプリ」の表の役割に対応づけた。Bedrock の料金ページで Nova Lite の単価を確かめ、推論の月額を試算した。あわせて、Lambda・API Gateway・CloudFront・S3・CloudWatch Logs の料金ページで単価と無料利用枠を確かめ、推論以外の月額も試算した。実装では、`simplechat/lambda/index.py` の `temperature` を 0.7 から 0.1 に変更し、plan で差分（`aws_lambda_function.chat` の `source_code_hash` の更新だけ）を読んでから apply した。同じ質問を変更の前後で 3 回ずつ画面から送って回答を比べ、その後、変更を元に戻して plan と apply をやり直した。発展1 では、LLM の接続先を Bedrock から Gemini API（`gemini-3.5-flash-lite`）に変えた。先に `curl` で最小の 1 リクエストを通し、API キーを Secrets Manager（Terraform の管理外）に保存して、Lambda に最小権限の読み取りを付け、`index.py` を書き換えて plan で差分を読んでから apply した。画面から会話（履歴付き）で質問して回答が返ることをログで確かめ、存在しないモデル名で 404 を起こして原因を確かめてから、元のモデル名に戻した。発展2 に進むため、`index.py`・`lambda.tf`・`model_id` を元に戻し、plan と apply をやり直して、元のモデルで回答が返ることを確かめた。
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：\
 基礎の宿題のために実施した結果を以下にまとめている。動作・公開範囲は演習時とは異なるブラウザFirefox（演習時はBrave）で確かめ、構成は `terraform state list` の結果から、月額試算は料金ページの単価から作成した。
   - 動作: Firefox で質問した 1 回分の Lambda のログ（STEP 5 の手順 7 のコマンドで表示した行。下に貼付）から、次のことを確かめた。
@@ -167,7 +167,7 @@ w can I help you today? If you have any questions or need assistance with a topi
     - 「基礎の記録 月額試算」の 5・6（推論以外の料金と無料利用枠）の調査・計算・記入（Web 検索と、料金ページの Web 取得を使用）
     - answer.mdへの記入補助および記入結果の確認・修正
     - 実装：変更箇所と質問の選び方の相談（`temperature` を変える案、0.1 にする案、質問の内容）、`topP` の働きの説明、画面の「会話をクリア」が履歴を消すことのソースでの確認、変更後の `index.py` の差分の確認、変更前後の結果の表と読み取れることの作成、「戻し方と、戻した結果」の記入
-    - 発展1：Bedrock と Gemini API の違いの対応表の作成、`index.py`・`lambda.tf` の変更案の作成と適用（差分を先に見て承認）、`lambda.tf` の `data` と `resource` の違い・Terraform と AWS の役割の説明、plan の差分の読み取り、404 を起こす実験の提案、ログの読み取り、「発展1 の記録」の記入
+    - 発展1：Bedrock と Gemini API の違いの対応表の作成、`index.py`・`lambda.tf` の変更案の作成と適用（差分を先に見て承認）、`lambda.tf` の `data` と `resource` の違い・Terraform と AWS の役割の説明、plan の差分の読み取り、404 を起こす実験の提案、ログの読み取り、「発展1 の記録」の記入、戻し方（コミット済みの変更の戻し）の確認と、`git restore` の実行
   - 自分で確かめた範囲:
     - CLIコマンドでの出力結果
     - AIツールで調査したAWSページのログや価格表等の確認
@@ -177,7 +177,7 @@ w can I help you today? If you have any questions or need assistance with a topi
     - AIツールで作成させた「基礎の記録 月額試算」5・6 の単価・無料利用枠を、各料金ページの表で確認
     - terraformのsrcの気になった部分だけ一部確認
     - 実装：`index.py` の変更、plan・apply・戻しの実行、plan の差分の確認、画面での質問（変更前後 3 回ずつ）、Lambda のログの取得、戻したあとのログで `"temperature": 0.7` と回答の中身の確認
-    - 発展1：`curl` での API の疎通確認、Secrets Manager へのシークレットの作成、`python3 -m py_compile` での `index.py` の構文確認、plan の確認（`1 to add, 1 to change, 0 to destroy`、destroy・replace なし）と apply、画面での質問（同じ会話で 2 回）とログの確認（`Using model`、`usageMetadata`、`finishReason`）、存在しないモデル名での 404 の実験と、元のモデル名での復旧の確認
+    - 発展1：`curl` での API の疎通確認、Secrets Manager へのシークレットの作成、`python3 -m py_compile` での `index.py` の構文確認、plan の確認（`1 to add, 1 to change, 0 to destroy`、destroy・replace なし）と apply、画面での質問（同じ会話で 2 回）とログの確認（`Using model`、`usageMetadata`、`finishReason`）、存在しないモデル名での 404 の実験と、元のモデル名での復旧の確認、発展1 を元に戻したあとの plan（`0 to add, 1 to change, 1 to destroy`）の確認と apply、画面での質問とログ（`Using model: us.amazon.nova-lite-v1:0`）の確認
 - 気づき・疑問：
   - AWSでの実装が初めてだったので、Claude Code に問い合わせながら作業しないと検索だけで多くの時間を費やし、まともに演習ができなかったと思う。
   - terraform は少し勉強していたことがあるため、srcの書式やコマンド実行の流れはわかっていたが、アプリ実装が初めてだったので、srcを見ながらこんなにたくさんのことを設定する必要があるのかと思った。書式自体はシンプルなので、アプリ作成に必要な設定項目の調査に時間コストがかかるのだろうと思った。（AIを使えば書いてくれるとしても確認が必要のため。）
@@ -428,6 +428,22 @@ Plan: 0 to add, 1 to change, 0 to destroy.
 
   - 元のコード（Bedrock、基礎の記録）との違い：回答の取り出し先と、トークン数の名前（`usage` → `usageMetadata`）が変わった。Gemini のログには、`stopReason` の代わりに `finishReason` が出る。
 - 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+  - 戻し方：発展1 の変更はコミット済みだったので、`git log` で発展1 の前のコミット（`b7778b7`、第7回 宿題（実装））を確かめ、`git restore --source=b7778b7 -- simplechat/lambda/index.py simplechat/terraform/lambda.tf` で戻した（`git diff b7778b7` で差分がないことを確認）。`terraform.tfvars`（Git に入っていない）の `model_id` は、手で `"us.amazon.nova-lite-v1:0"` に書き直した。そのあと、`terraform plan -out=day7.tfplan` と `terraform apply day7.tfplan` を実行した。
+  - plan の最後の行：`Plan: 0 to add, 1 to change, 1 to destroy.`
+    - destroy は `aws_iam_role_policy.chat_lambda_gemini_secret`（発展1 で加えた Secrets Manager の読み取り権限。`is not in configuration` のため）だけ。
+    - update in-place は `aws_lambda_function.chat` だけ。`source_code_hash` が `7CCeBi...` → `brxEaw...`（演習 STEP 3・実装の戻しと同じ値で、コードが元に戻ったことが分かる）、環境変数 `GEMINI_SECRET_ARN` が消え、`MODEL_ID` が `gemini-3.5-flash-lite` → `us.amazon.nova-lite-v1:0` に戻る。
+    - Bedrock の権限と、ほかのリソースの destroy・replace はなかった。
+  - apply：`Apply complete! Resources: 0 added, 1 changed, 1 destroyed.`（plan の件数と一致）
+  - 戻したあとの `terraform plan`：`No changes. Your infrastructure matches the configuration.`
+  - 確認：画面から質問して、回答が返ることを確かめた。ログに、元のモデルの `Using model:` と `Bedrock response` が出ている（`--filter-pattern '?"Using model" ?"Bedrock response" ?REPORT ?Error'`。回答の本文は省略）。
+
+    ``` text
+    2026-12-12T09:48:09.943000+00:00 2026/12/12/[$LATEST]cb6d0bf7a04d4f86b55fb8fdf3f69b30 Using model: us.amazon.nova-lite-v1:0
+    2026-12-12T09:48:14.327000+00:00 2026/12/12/[$LATEST]cb6d0bf7a04d4f86b55fb8fdf3f69b30 Bedrock response: {"output": {"message": {"content": [{"text": "…"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 25, "outputTokens": 257, "totalTokens": 282, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+    2026-12-12T09:48:14.345000+00:00 2026/12/12/[$LATEST]cb6d0bf7a04d4f86b55fb8fdf3f69b30 REPORT RequestId: 916735bb-6335-4677-9538-e66ccf093df3    Duration: 6177.09 ms    Billed Duration: 6530 ms    Memory Size: 128 MB    Max Memory Used: 92 MB    Init Duration: 352.58 ms
+    ```
+
+  - Secrets Manager のシークレット（`simplechat/gemini-api-key`）は、Terraform の管理外なので、戻しても残る。発展2 では使わないので、2026-12-12 に削除した：`aws secretsmanager delete-secret --secret-id simplechat/gemini-api-key --force-delete-without-recovery`（`DeletionDate` は実行時刻と同じで、即時削除）。削除直後の `describe-secret` は本文を返したが、少し後に実行した `list-secrets`（該当なし）と `describe-secret`（`ResourceNotFoundException`）で、削除を確かめた。片付けのときに、シークレットを削除する作業は残っていない。
 
 ### 発展2 の記録
 
