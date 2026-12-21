@@ -77,7 +77,7 @@ w can I help you today? If you have any questions or need assistance with a topi
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
 - どこまで進んだか：基礎、実装、発展1
-- やったこと： 演習時とは別のブラウザ（Firefox）で公開 URL に再アクセスしてログインし、質問して回答が返ることを確かめた。CLI で Lambda のログを表示して動作を確かめ、`terraform state list` の結果を「演習で作るアプリ」の表の役割に対応づけた。Bedrock の料金ページで Nova Lite の単価を確かめ、推論の月額を試算した。あわせて、Lambda・API Gateway・CloudFront・S3・CloudWatch Logs の料金ページで単価と無料利用枠を確かめ、推論以外の月額も試算した。実装では、`simplechat/lambda/index.py` の `temperature` を 0.7 から 0.1 に変更し、plan で差分（`aws_lambda_function.chat` の `source_code_hash` の更新だけ）を読んでから apply した。同じ質問を変更の前後で 3 回ずつ画面から送って回答を比べ、その後、変更を元に戻して plan と apply をやり直した。発展1 では、LLM の接続先を Bedrock から Gemini API（`gemini-3.5-flash-lite`）に変えた。先に `curl` で最小の 1 リクエストを通し、API キーを Secrets Manager（Terraform の管理外）に保存して、Lambda に最小権限の読み取りを付け、`index.py` を書き換えて plan で差分を読んでから apply した。画面から会話（履歴付き）で質問して回答が返ることをログで確かめ、存在しないモデル名で 404 を起こして原因を確かめてから、元のモデル名に戻した。発展2 に進むため、`index.py`・`lambda.tf`・`model_id` を元に戻し、plan と apply をやり直して、元のモデルで回答が返ることを確かめた。
+- やったこと： 演習時とは別のブラウザ（Firefox）で公開 URL に再アクセスしてログインし、質問して回答が返ることを確かめた。CLI で Lambda のログを表示して動作を確かめ、`terraform state list` の結果を「演習で作るアプリ」の表の役割に対応づけた。Bedrock の料金ページで Nova Lite の単価を確かめ、推論の月額を試算した。あわせて、Lambda・API Gateway・CloudFront・S3・CloudWatch Logs の料金ページで単価と無料利用枠を確かめ、推論以外の月額も試算した。実装では、`simplechat/lambda/index.py` の `temperature` を 0.7 から 0.1 に変更し、plan で差分（`aws_lambda_function.chat` の `source_code_hash` の更新だけ）を読んでから apply した。同じ質問を変更の前後で 3 回ずつ画面から送って回答を比べ、その後、変更を元に戻して plan と apply をやり直した。発展1 では、LLM の接続先を Bedrock から Gemini API（`gemini-3.5-flash-lite`）に変えた。先に `curl` で最小の 1 リクエストを通し、API キーを Secrets Manager（Terraform の管理外）に保存して、Lambda に最小権限の読み取りを付け、`index.py` を書き換えて plan で差分を読んでから apply した。画面から会話（履歴付き）で質問して回答が返ることをログで確かめ、存在しないモデル名で 404 を起こして原因を確かめてから、元のモデル名に戻した。発展2 に進むため、`index.py`・`lambda.tf`・`model_id` を元に戻し、plan と apply をやり直して、元のモデルで回答が返ることを確かめた。発展2 は時間が足りず取り組めなかったので、ここで AWS のリソースを片付けた。
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：\
 基礎の宿題のために実施した結果を以下にまとめている。動作・公開範囲は演習時とは異なるブラウザFirefox（演習時はBrave）で確かめ、構成は `terraform state list` の結果から、月額試算は料金ページの単価から作成した。
   - 動作: Firefox で質問した 1 回分の Lambda のログ（STEP 5 の手順 7 のコマンドで表示した行。下に貼付）から、次のことを確かめた。
@@ -168,6 +168,7 @@ w can I help you today? If you have any questions or need assistance with a topi
     - answer.mdへの記入補助および記入結果の確認・修正
     - 実装：変更箇所と質問の選び方の相談（`temperature` を変える案、0.1 にする案、質問の内容）、`topP` の働きの説明、画面の「会話をクリア」が履歴を消すことのソースでの確認、変更後の `index.py` の差分の確認、変更前後の結果の表と読み取れることの作成、「戻し方と、戻した結果」の記入
     - 発展1：Bedrock と Gemini API の違いの対応表の作成、`index.py`・`lambda.tf` の変更案の作成と適用（差分を先に見て承認）、`lambda.tf` の `data` と `resource` の違い・Terraform と AWS の役割の説明、plan の差分の読み取り、404 を起こす実験の提案、ログの読み取り、「発展1 の記録」の記入、戻し方（コミット済みの変更の戻し）の確認と、`git restore` の実行
+    - 片付け：手順の提示（実行するブランチの確認、削除の件数と基礎の記録の照合、削除を止める設定の有無の確認、残りを確かめる CLI コマンド）、「片付け」欄の記入
   - 自分で確かめた範囲:
     - CLIコマンドでの出力結果
     - AIツールで調査したAWSページのログや価格表等の確認
@@ -178,6 +179,7 @@ w can I help you today? If you have any questions or need assistance with a topi
     - terraformのsrcの気になった部分だけ一部確認
     - 実装：`index.py` の変更、plan・apply・戻しの実行、plan の差分の確認、画面での質問（変更前後 3 回ずつ）、Lambda のログの取得、戻したあとのログで `"temperature": 0.7` と回答の中身の確認
     - 発展1：`curl` での API の疎通確認、Secrets Manager へのシークレットの作成、`python3 -m py_compile` での `index.py` の構文確認、plan の確認（`1 to add, 1 to change, 0 to destroy`、destroy・replace なし）と apply、画面での質問（同じ会話で 2 回）とログの確認（`Using model`、`usageMetadata`、`finishReason`）、存在しないモデル名での 404 の実験と、元のモデル名での復旧の確認、発展1 を元に戻したあとの plan（`0 to add, 1 to change, 1 to destroy`）の確認と apply、画面での質問とログ（`Using model: us.amazon.nova-lite-v1:0`）の確認
+    - 片付け：`terraform plan`・`terraform plan -destroy`・`terraform destroy`・`delete-state-bucket.sh` の実行と出力の確認、CLI での各サービスの一覧が空であることの確認
 - 気づき・疑問：
   - AWSでの実装が初めてだったので、Claude Code に問い合わせながら作業しないと検索だけで多くの時間を費やし、まともに演習ができなかったと思う。
   - terraform は少し勉強していたことがあるため、srcの書式やコマンド実行の流れはわかっていたが、アプリ実装が初めてだったので、srcを見ながらこんなにたくさんのことを設定する必要があるのかと思った。書式自体はシンプルなので、アプリ作成に必要な設定項目の調査に時間コストがかかるのだろうと思った。（AIを使えば書いてくれるとしても確認が必要のため。）
@@ -467,6 +469,8 @@ Plan: 0 to add, 1 to change, 0 to destroy.
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：後で行う（予定の時期：2026-12-19）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：済（2026-12-21）
+- `terraform destroy` の最後の行：`Destroy complete! Resources: 36 destroyed.`
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：`バケット simplechat-tfstate-<ACCOUNT_ID>-us-east-1 を削除しました。`
+- Secrets Manager のシークレット：発展1 を元に戻したとき（2026-12-12）に削除済み（発展1 の記録「元に戻した結果」を参照）。今回の `list-secrets` でも空だった。
+- 確かめたこと：`main` には発展1（Gemini）のコードが残っているので、AWS 上と同じコード（発展1 を戻した `lec07`）で実行した。削除の前に、`terraform plan` が `No changes.`、`terraform plan -destroy` が `Plan: 0 to add, 0 to change, 36 to destroy.`（基礎の記録の構成の 36 件と一致）であることを確かめた。削除のあと、AWS CLI で S3・CloudFront・Lambda・API Gateway・Cognito・CloudWatch Logs・Secrets Manager の一覧を取り、どれも空であることを確かめた。
